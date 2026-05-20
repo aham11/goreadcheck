@@ -7,11 +7,13 @@ import (
 	"os"
 
 	"github.com/aham11/goreadcheck/internal/checker"
+	"github.com/aham11/goreadcheck/internal/logging"
 )
 
 func main() {
+	logger := logging.New()
 	if len(os.Args) < 2 {
-		log.Fatal("usage: goreadcheck <file>")
+		logger.Fatal("usage: goreadcheck <file>")
 	}
 
 	path := os.Args[1]
@@ -26,12 +28,12 @@ func main() {
 
 	if err != nil {
 		if errors.Is(err, checker.ErrEmptyInput) {
-			log.Fatalf("empty input")
+			logger.Fatalf("empty input")
 		}
 
 		var lineErr *checker.LineTooLongError
 		if errors.As(err, &lineErr) {
-			log.Fatalf(
+			logger.Fatalf(
 				"line too long line=%d max=%d got=%d",
 				lineErr.Line,
 				lineErr.Max,
@@ -41,14 +43,14 @@ func main() {
 
 		var wordErr *checker.ForbiddenWordError
 		if errors.As(err, &wordErr) {
-			log.Fatalf(
+			logger.Fatalf(
 				"forbidden word line=%d word=%q",
 				wordErr.Line,
 				wordErr.Word,
 			)
 		}
 
-		log.Fatalf("check failed: %v", err)
+		logger.Fatalf("check failed: %v", err)
 	}
 
 	fmt.Println("input valid")
