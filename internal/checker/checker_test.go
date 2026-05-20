@@ -6,6 +6,11 @@ import (
 	"testing"
 )
 
+type brokenReader struct{}
+
+func (b brokenReader) Read(p []byte) (int, error) {
+	return 0, errors.New("boom")
+}
 func TestCheck(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -72,6 +77,18 @@ func TestCheck(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCheckWrappedError(t *testing.T) {
+	err := Check(brokenReader{}, 10, nil)
+
+	if err == nil {
+		fatal(t, "expected wrapped error, got nil")
+	}
+
+	if !strings.Contains(err.Error(), "scan input") {
+		fatal(t, "expected wrapped scan input error, got %v", err)
 	}
 }
 
