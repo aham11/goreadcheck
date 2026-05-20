@@ -1,6 +1,11 @@
 package checker
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"strings"
+)
 
 var ErrEmptyInput = fmt.Errorf("empty input")
 
@@ -21,4 +26,35 @@ type ForbiddenWordError struct {
 
 func (e *ForbiddenWordError) Error() string {
 	return fmt.Sprintf("line %d contains forbidden word %q", e.Line, e.Word)
+}
+
+func Check(r io.Reader, maxLineLen int, forbidden []string) error {
+	scanner := bufio.NewScanner(r)
+	lineNumber := 0
+	for scanner.Scan() {
+		lineNumber++
+		line := scanner.Text()
+		if len(line) > maxLineLen {
+			return &LineTooLongError{
+				Line: lineNumber,
+				Max:  maxLineLen,
+				Got:  len(line),
+			}
+		}
+		for _, word := range forbidden {
+			if strings.Contains(line, word) {
+				return &ForbiddenWordError{
+					Line: lineNumber,
+					Word: word,
+				}
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return fmt.Errorf("scan input: %w", err)
+	}
+	if lineNumber == 0 {
+		return ErrEmptyInput
+	}
+	return nil
 }
