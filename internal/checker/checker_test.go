@@ -28,20 +28,54 @@ func TestCheck(t *testing.T) {
 			forbidden: []string{"bad"},
 			wantErr:   ErrEmptyInput,
 		},
+		{
+			name:      "line too long",
+			input:     "hello\nthis-line-is-too-long",
+			maxLen:    10,
+			forbidden: []string{"bad"},
+			wantErr:   &LineTooLongError{},
+		},
+		{
+			name:      "forbidden word",
+			input:     "hello\nthis line is bad",
+			maxLen:    50,
+			forbidden: []string{"bad"},
+			wantErr:   &ForbiddenWordError{},
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := Check(strings.NewReader(tt.input), tt.maxLen, tt.forbidden)
 
+			if tt.wantErr == nil {
+				if err != nil {
+					fatal(t, "Check() error = %v, want nil", err)
+				}
+				return
+			}
+
 			if !errors.Is(err, tt.wantErr) {
-				t.Fatalf("Check() error = %v, want %v", err, tt.wantErr)
+				switch tt.wantErr.(type) {
+				case *LineTooLongError:
+					var lineErr *LineTooLongError
+					if !errors.As(err, &lineErr) {
+						fatal(t, "Check() error = %v, want LineTooLongError", err)
+					}
+				case *ForbiddenWordError:
+					var wordErr *ForbiddenWordError
+					if !errors.As(err, &wordErr) {
+						fatal(t, "Check() error = %v, want ForbiddenWordError", err)
+					}
+				default:
+					fatal(t, "Check() error = %v, want %v", err, tt.wantErr)
+				}
 			}
 		})
 	}
 }
 
-func fatal(t *testing.T, err error) {
+func fatal(t *testing.T, format string, args ...any) {
 	t.Helper()
-	t.Fatal(err)
+	t.Fatalf(format, args...)
 }
