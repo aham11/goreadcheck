@@ -92,17 +92,25 @@ func TestCheckWrappedError(t *testing.T) {
 	}
 }
 
-func TestCheckLargeInputScannerLimit(t *testing.T) {
+/*
+	func TestCheckLargeInputScannerLimit(t *testing.T) {
+		input := strings.Repeat("a", 70*1024)
+		err := Check(strings.NewReader(input), 100*1024, nil)
+		if err == nil {
+			fatal(t, "expected scanner error,got nil")
+		}
+		if !strings.Contains(err.Error(), "token too long") {
+			fatal(t, "expected token too long error, got %v", err)
+		}
+	}
+*/
+func TestCheckLargeInput(t *testing.T) {
 	input := strings.Repeat("a", 70*1024)
 	err := Check(strings.NewReader(input), 100*1024, nil)
-	if err == nil {
-		fatal(t, "expected scanner error,got nil")
-	}
-	if !strings.Contains(err.Error(), "token too long") {
-		fatal(t, "expected token too long error, got %v", err)
+	if err != nil {
+		fatal(t, "Check() error = %v, want nil", err)
 	}
 }
-
 func fatal(t *testing.T, format string, args ...any) {
 	t.Helper()
 	t.Fatalf(format, args...)

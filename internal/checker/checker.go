@@ -30,6 +30,7 @@ func (e *ForbiddenWordError) Error() string {
 
 func Check(r io.Reader, maxLineLen int, forbidden []string) error {
 	scanner := bufio.NewScanner(r)
+	scanner.Buffer(make([]byte, 1024), 1024*1024)
 	lineNumber := 0
 	for scanner.Scan() {
 		lineNumber++
